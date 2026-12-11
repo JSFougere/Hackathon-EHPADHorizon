@@ -1,67 +1,80 @@
-# Interface résident
+# Resident interface
 
-Prototype de hackathon pour une tablette de chambre en EHPAD. Le nom du projet reste à définir ; **« Ma chambre » est uniquement l’intitulé de l’écran**.
+A hackathon prototype for a tablet installed in a resident's room in a nursing home (EHPAD). The project name has not been chosen yet. **“Ma chambre” is only the screen title, not a project name.** The application interface is in French.
 
-Le dépôt était vide au démarrage. Cette première version se concentre sur le résident : Next.js App Router, TypeScript strict, Tailwind CSS et icônes Lucide. Elle utilise des données fictives et des équipements entièrement simulés.
+The prototype uses Next.js App Router, TypeScript, Tailwind CSS and Lucide icons. All equipment, contacts and services use fictional data and local simulations.
 
-## Démarrer
+## Requirements
 
-Prérequis : Node.js 22 ou 24 LTS et npm.
+- Node.js 22 or 24 LTS.
+- npm, included with Node.js.
+- Git to clone the repository.
+- A modern browser. A landscape tablet is the main target; the reference sizes are 1280 × 800 and 1024 × 768.
+
+No API key, account, database or environment file is required.
+
+## Clone and install
 
 ```bash
+git clone https://github.com/JSFougere/Hackathon-HopitalMoulins.git
+cd Hackathon-HopitalMoulins
 npm ci
+```
+
+Run all subsequent commands from this directory. `npm ci` installs the dependency versions recorded in `package-lock.json`.
+
+## Run in development
+
+```bash
 npm run dev
 ```
 
-Ouvrir <http://127.0.0.1:3000>. Le mode développement ne pose pas de service worker pour éviter un cache périmé pendant les modifications.
+Open [http://127.0.0.1:3000](http://127.0.0.1:3000). Changes to the source files update the development preview automatically.
 
-Pour essayer la version de production et son fonctionnement hors ligne :
+Keep the terminal running while testing. Press **Ctrl+C** in that terminal to stop the server. Stop an existing server on port 3000 before switching between development and production previews.
+
+The development server binds to this computer's loopback address, so it is only accessible from this computer. The service worker is registered only in production. To check the latest development changes after testing the production PWA, unregister the old service worker in the browser's developer tools or use a fresh browser profile.
+
+## Build and run the production preview
 
 ```bash
 npm run build
 npm start
 ```
 
-Charger l’application une première fois en ligne. Une fois le cache installé, elle reste utilisable après déconnexion, y compris au rechargement. « Mon confort » indique lorsque le mode hors ligne est prêt. L’installation PWA est proposée par les navigateurs compatibles ; elle nécessite HTTPS, sauf sur localhost. Sur tablette distante, privilégier un hébergement HTTPS plutôt que l’adresse locale d’un ordinateur.
+Open [http://127.0.0.1:3000](http://127.0.0.1:3000). The build exports the application to `out/` and generates its offline cache configuration. `npm start` serves this existing export; it does not rebuild the application. After changing the source, run `npm run build` again to update the production preview.
 
-Webpack est utilisé pour le développement et la compilation : il évite les connexions locales entre processus de Turbopack, bloquées dans l’environnement de création. Le résultat reste une application Next.js standard, exportée dans `out/`.
+The project uses Webpack for development and production builds. This avoids the loopback connections between Turbopack worker processes that were blocked in the original development environment.
 
-## Ce qui fonctionne
+### Try offline mode and PWA installation
 
-- Lumière : allumage, extinction et luminosité par pas de 20 %.
-- Télévision : alimentation, six chaînes, volume, mode muet.
-- Volets : déplacement progressif, arrêt et position affichée.
-- Température : température ambiante fictive, consigne entre 18 et 26 °C.
-- Appel soignant : demande et annulation simulées, accessibles depuis l’accueil et les fenêtres de service.
-- Proches : contacts fictifs, appels audio/vidéo simulés, album illustré et message lu par la synthèse vocale du navigateur.
-- Repas : trois journées de menus, sélection d’un plat.
-- Activités : programme sur trois jours, inscriptions et rappel sur l’accueil.
-- Lit : dossier, jambes et positions prédéfinies, exclusivement simulés.
-- Voix : phrases explicites autorisées, reconnaissance facultative selon le navigateur et alternative tactile pour chaque commande.
-- Accessibilité : textes agrandis, contraste renforcé, signal sonore, réduction des animations, masquage de services secondaires et sauvegarde des préférences.
+1. Build and start the production preview.
+2. Load the application while online.
+3. Open **Mon confort** and wait for the message confirming that offline mode is ready.
+4. Disconnect the network or enable the browser's offline mode, then reload the page.
+5. Try a room control or open a service. These interactions continue to work locally as simulations.
 
-Le profil « Jeanne, chambre 204 », les contacts, les menus et le programme sont fictifs. L’album emploie des illustrations locales, sans véritables photos de famille. La température ambiante est une mesure de démonstration fixe : seule la consigne est réglable.
+Compatible browsers can install the application as a PWA. Installation and service workers require HTTPS, except on localhost. To test on a separate tablet, use an HTTPS deployment; the `127.0.0.1` address on your computer is not accessible from another device.
 
-## Organisation
+Offline use requires a successful initial load and sufficient browser storage. Clearing site data removes the offline cache and saved preferences. Speech recognition may still require an Internet connection, depending on the browser.
 
-```text
-src/app/                  Pages, styles et manifeste PWA
-src/components/           Commandes, services, dialogues et accessibilité
-src/lib/room.ts           État, commandes validées et limites des équipements
-src/lib/equipment.ts      Contrat de l’adaptateur et simulateur local
-src/lib/preferences.ts    Préférences locales validées et versionnées
-src/lib/use-room.ts       Orchestration de l’état, erreurs et retours visuels
-src/lib/voice.ts          Liste blanche des phrases vocales
-src/lib/demo-data.ts      Données fictives
-public/                   Icônes et illustrations locales
-scripts/build-offline.mjs Génération du cache de production
-tests/                    Tests métier et parcours navigateur
-docs/                     Architecture, limites et scénario de démonstration
-```
+## Available features
 
-Les composants émettent des commandes typées. L’adaptateur les valide ; la logique métier applique les limites sans modifier l’état précédent. Une API ou une passerelle MQTT pourra remplacer le simulateur. La connexion réelle devra attendre l’accusé de réception du matériel, gérer les erreurs et séparer les droits des différentes interfaces.
+- **Lighting:** power and brightness controls in 20% steps.
+- **Television:** power, six channels, volume and mute controls.
+- **Blinds:** gradual movement, stop command and current position.
+- **Temperature:** a simulated room reading and an adjustable target from 18 to 26 °C.
+- **Caregiver call:** simulated request and cancellation, available on the home screen and in every service dialog.
+- **Family:** fictional contacts, simulated audio/video calls, an illustrated album and a message read aloud using browser speech synthesis.
+- **Meals:** three days of menus and a choice of main dish.
+- **Activities:** a three-day schedule, simulated registration and a reminder on the home screen.
+- **Bed:** simulated backrest and leg adjustments, plus preset positions.
+- **Voice:** explicitly supported phrases, optional browser speech recognition and touch alternatives for every voice command.
+- **Accessibility:** larger text, higher contrast, optional sound feedback, reduced motion and control over which secondary services appear on the home screen.
 
-## Vérifier
+The resident profile (“Jeanne, room 204”), contacts, menus and activity schedule are fictional. The album uses local illustrations rather than real family photos. The room temperature reading stays at a fixed demonstration value; only the target temperature can be changed.
+
+## Verification
 
 ```bash
 npm test
@@ -70,16 +83,56 @@ npm run build
 npm run test:e2e
 ```
 
-Les tests navigateur utilisent Microsoft Edge installé sur Windows. Pour utiliser Chromium sur Linux/macOS, lancer `npx playwright install chromium` puis `CI=1 npm run test:e2e`. La variable `PLAYWRIGHT_CHANNEL` permet de choisir un navigateur déjà installé. La CI utilise Chrome fourni par l’image GitHub Ubuntu 24.04 pour éviter un téléchargement supplémentaire. Le serveur de production est démarré automatiquement par Playwright, après compilation.
+- `npm test` runs the equipment, validation, preferences and voice-command tests.
+- `npm run typecheck` checks TypeScript without generating output.
+- `npm run build` creates the production export and offline cache configuration.
+- `npm run test:e2e` runs Playwright browser tests against the production export. Build first; Playwright starts the preview server automatically when needed.
 
-Les parcours vérifient les commandes, les dialogues, l’appel simulé, la persistance, le mode hors ligne, l’affichage tablette/téléphone et des règles WCAG avec axe. Ces vérifications automatiques ne remplacent pas des essais avec des résidents et des professionnels.
+On Windows, browser tests use the installed Microsoft Edge browser by default. On Linux or macOS, you can install Playwright's Chromium and run the tests with:
 
-## Déploiement éventuel sur Vercel
+```bash
+npx playwright install chromium
+CI=1 npm run test:e2e
+```
 
-Importer ce dépôt comme projet Next.js, conserver `npm run build` comme commande de compilation et utiliser `out` comme répertoire de sortie. Aucun secret ni aucune variable d’environnement n’est nécessaire pour le prototype. `vercel.json` fournit des en-têtes de sécurité et empêche le cache HTTP durable du service worker. Aucun déploiement Vercel n’est déclenché par le code ou les workflows de ce dépôt.
+Stop any existing preview server before using `CI=1`, which requires Playwright to start its own server. The optional `PLAYWRIGHT_CHANNEL` environment variable selects an installed browser, such as `chrome` or `msedge`.
 
-## Périmètre et limites
+GitHub Actions runs the checks on Ubuntu 24.04 using its preinstalled Chrome browser. The browser tests cover room controls, dialogs, simulated calls, preferences, offline reloads, tablet and phone layouts, and automated accessibility checks with axe. Automated checks do not replace testing with residents and healthcare professionals.
 
-Ce prototype ne contacte aucun soignant, proche ou service réel et ne pilote aucun matériel. Il ne constitue pas un dispositif médical opérationnel. L’appel et le lit doivent disposer de moyens physiques indépendants avant toute utilisation réelle. Les autres interfaces, l’IA, la RPA, la VR et la budgétisation ne font pas partie de cette version.
+## Project structure
 
-Seules les préférences non sensibles sont sauvegardées dans `localStorage`. Les commandes, inscriptions et choix de repas restent en mémoire et sont réinitialisés au rechargement. Les ressources statiques sont conservées dans le cache PWA. Aucun serveur de données, compte utilisateur, outil d’analyse ni secret n’est intégré. La reconnaissance vocale est facultative ; son traitement peut dépendre d’un service externe du navigateur. Voir [les choix de sécurité](docs/architecture.md).
+```text
+src/app/                  Pages, styles and PWA manifest
+src/components/           Room controls, services, dialogs and accessibility
+src/lib/room.ts           Equipment state, validated commands and limits
+src/lib/equipment.ts      Equipment adapter contract and local simulator
+src/lib/preferences.ts    Validated, versioned local preferences
+src/lib/use-room.ts       State orchestration, errors and action feedback
+src/lib/voice.ts          Allowlist of supported voice phrases
+src/lib/demo-data.ts      Fictional demonstration data
+public/                   Local icons and illustrations
+scripts/build-offline.mjs Production service worker generation
+scripts/serve.mjs         Local production preview server
+tests/                    Domain tests and browser journeys
+docs/                     Architecture, limitations and demo walkthrough
+```
+
+UI components issue typed commands through an equipment adapter. The domain logic validates commands and enforces limits without mutating the previous state. A future API or MQTT gateway can replace the simulator; a real integration must wait for equipment acknowledgments and handle permissions, timeouts and unavailable devices.
+
+## Optional Vercel deployment
+
+Import the repository as a Next.js project, use `npm run build` as the build command and `out` as the output directory. The prototype needs no secrets or environment variables. `vercel.json` defines security headers and prevents long-lived HTTP caching of the service worker.
+
+The repository workflows run checks only; they do not deploy the application automatically.
+
+## Data and prototype limitations
+
+This application does not control physical equipment or contact a caregiver, relative or real service. Calls, meal choices and activity registrations are simulations. The bed controls are for demonstration only. Real equipment integration requires separate safety validation and independent physical controls.
+
+Only non-sensitive accessibility and display preferences are saved in `localStorage`. Equipment state, meal choices and registrations remain in memory and reset when the page is reloaded. Static application resources are stored in the PWA cache.
+
+The application includes no medical records, real personal data, authentication, analytics or backend database. Simulated family calls do not activate the camera or microphone. Voice recognition activates the microphone only when explicitly requested and may use an external browser service; the application does not keep audio recordings.
+
+The staff, family, management and technical interfaces, AI, RPA, VR and budgeting are outside the current MVP.
+
+Additional documentation is currently in French: [architecture and security decisions](docs/architecture.md) and [demo walkthrough](docs/demo.md).
