@@ -61,7 +61,7 @@ Offline use requires a successful initial load and sufficient browser storage. C
 ## Available features
 
 - **Lighting:** power and brightness controls in 20% steps.
-- **Television:** power, six channels, volume and mute controls.
+- **Television:** power, a dropdown to select one of six channels by name, volume and mute controls.
 - **Blinds:** gradual movement, stop command and current position.
 - **Temperature:** a simulated room reading and an adjustable target from 18 to 26 °C.
 - **Caregiver call:** simulated request and cancellation, available on the home screen and in every service dialog.

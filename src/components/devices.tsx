@@ -132,34 +132,29 @@ export function Devices({
             )
           }
         />
-        <div
-          className="channel-controls"
-          role="group"
-          aria-label="Choisir la chaîne"
-        >
-          <button
-            disabled={!tv.on || !available.tv}
-            onClick={() =>
-              void command(
-                { type: "tv.channel", delta: -1 },
-                "Chaîne précédente sélectionnée.",
-              )
-            }
-          >
-            Chaîne −
-          </button>
-          <button
-            disabled={!tv.on || !available.tv}
-            onClick={() =>
-              void command(
-                { type: "tv.channel", delta: 1 },
-                "Chaîne suivante sélectionnée.",
-              )
-            }
-          >
-            Chaîne +
-          </button>
-        </div>
+        <label className="channel-picker">
+          <span>Choisir ma chaîne</span>
+          <span className="channel-select">
+            <select
+              value={tv.channel}
+              disabled={!tv.on || !available.tv}
+              onChange={(event) => {
+                const channel = Number(event.currentTarget.value);
+                void command(
+                  { type: "tv.channel", channel },
+                  `Vous regardez ${channels[channel]}.`,
+                );
+              }}
+            >
+              {channels.map((channel, index) => (
+                <option key={channel} value={index}>
+                  {channel}
+                </option>
+              ))}
+            </select>
+            <Icon as={ChevronDown} size={24} />
+          </span>
+        </label>
         <Stepper
           label="le volume"
           value={

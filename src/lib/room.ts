@@ -25,7 +25,7 @@ export type Command =
   | { type: "light.brightness"; delta: number }
   | { type: "tv.power"; on: boolean }
   | { type: "tv.volume"; delta: number }
-  | { type: "tv.channel"; delta: number }
+  | { type: "tv.channel"; channel: number }
   | { type: "tv.mute" }
   | { type: "blinds.move"; target: number }
   | { type: "blinds.stop" }
@@ -73,12 +73,19 @@ export function validateCommand(command: Command): void {
       break;
     case "light.brightness":
     case "tv.volume":
-    case "tv.channel":
     case "temperature.change":
     case "bed.back":
     case "bed.legs":
       if (!("delta" in command) || !Number.isFinite(command.delta))
         throw new Error("Réglage manquant.");
+      break;
+    case "tv.channel":
+      if (
+        !Number.isInteger(command.channel) ||
+        command.channel < 0 ||
+        command.channel >= channels.length
+      )
+        throw new Error("Chaîne non autorisée.");
       break;
     case "blinds.move":
       if (![0, 100].includes(command.target))
@@ -131,10 +138,7 @@ export function applyCommand(state: RoomState, command: Command): RoomState {
         ...state,
         tv: {
           ...state.tv,
-          channel:
-            (((state.tv.channel + command.delta) % channels.length) +
-              channels.length) %
-            channels.length,
+          channel: command.channel,
         },
       };
     case "tv.mute":

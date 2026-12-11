@@ -51,10 +51,13 @@ test("les volets s’arrêtent, peuvent changer de direction et atteignent leur 
     state = applyCommand(state, { type: "blinds.tick" });
   assert.deepEqual(state.blinds, { position: 0, target: null });
 });
-test("chaînes circulaires et désactivation du mode muet lors d’un réglage de volume", () => {
-  let state = applyCommand(initialRoom, { type: "tv.channel", delta: -1 });
+test("sélection directe d’une chaîne et désactivation du mode muet lors d’un réglage de volume", () => {
+  let state = applyCommand(initialRoom, {
+    type: "tv.channel",
+    channel: channels.length - 1,
+  });
   assert.equal(state.tv.channel, channels.length - 1);
-  state = applyCommand(state, { type: "tv.channel", delta: 1 });
+  state = applyCommand(state, { type: "tv.channel", channel: 0 });
   assert.equal(state.tv.channel, 0);
   state = applyCommand(state, { type: "tv.mute" });
   assert.equal(state.tv.muted, true);
@@ -82,6 +85,11 @@ test("les commandes malformées ou inconnues sont rejetées", async () => {
     { type: "bed.preset", preset: "unsafe" },
     { type: "blinds.move", target: 99 },
     { type: "light.power", on: "yes" },
+    { type: "tv.channel", channel: -1 },
+    { type: "tv.channel", channel: channels.length },
+    { type: "tv.channel", channel: 1.5 },
+    { type: "tv.channel", channel: "2" },
+    { type: "tv.channel" },
     { type: "unknown" },
   ]) {
     await assert.rejects(simulatedEquipment.execute(command as Command));
