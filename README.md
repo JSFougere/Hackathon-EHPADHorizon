@@ -70,7 +70,7 @@ npm run build
 npm run test:e2e
 ```
 
-Les tests navigateur utilisent Microsoft Edge installé sur Windows. Pour utiliser Chromium sur Linux/macOS, lancer `npx playwright install chromium` puis `CI=1 npm run test:e2e`. La CI installe Chromium et exécute les vérifications. Le serveur de production est démarré automatiquement par Playwright, après compilation.
+Les tests navigateur utilisent Microsoft Edge installé sur Windows. Pour utiliser Chromium sur Linux/macOS, lancer `npx playwright install chromium` puis `CI=1 npm run test:e2e`. La variable `PLAYWRIGHT_CHANNEL` permet de choisir un navigateur déjà installé. La CI utilise Chrome fourni par l’image GitHub Ubuntu 24.04 pour éviter un téléchargement supplémentaire. Le serveur de production est démarré automatiquement par Playwright, après compilation.
 
 Les parcours vérifient les commandes, les dialogues, l’appel simulé, la persistance, le mode hors ligne, l’affichage tablette/téléphone et des règles WCAG avec axe. Ces vérifications automatiques ne remplacent pas des essais avec des résidents et des professionnels.
 
