@@ -4,7 +4,7 @@ Préparer la version de production avec `npm ci`, `npm run build` et `npm start`
 
 1. Présenter l’écran résident : profil fictif, chambre 204, heure et date locales. Montrer la mention des équipements simulés.
 2. Éteindre puis rallumer la lumière ; augmenter la luminosité avec le bouton +.
-3. Allumer la télévision, choisir directement une chaîne par son nom dans le menu déroulant, augmenter le volume puis couper le son.
+3. Allumer la télévision, augmenter le volume puis couper le son. Le choix des chaînes se fait avec la télécommande physique de la télévision.
 4. Fermer les volets, les arrêter en cours de mouvement puis les rouvrir.
 5. Régler la température souhaitée. À 26 °C, le bouton + est désactivé ; la température ambiante fictive reste à 21,5 °C.
 6. Toucher « Appeler un soignant ». Lire la confirmation indiquant qu’aucun soignant n’a été contacté, puis annuler.

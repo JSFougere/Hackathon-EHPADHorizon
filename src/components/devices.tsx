@@ -10,7 +10,7 @@ import {
   ChevronUp,
   ChevronDown,
 } from "lucide-react";
-import { channels, limits, type RoomState, type Command } from "@/lib/room";
+import { limits, type RoomState, type Command } from "@/lib/room";
 import { Icon, PowerButtons, Stepper } from "./ui";
 export type RunCommand = (
   command: Command,
@@ -101,9 +101,9 @@ export function Devices({
         <Title icon={Tv}>Télévision</Title>
         <Unavailable show={!available.tv} />
         <div className={`tv-display ${tv.on ? "playing" : ""}`}>
-          <div className="tv-channel">
-            <strong>{tv.on ? channels[tv.channel] : "Éteinte"}</strong>
-            <span>{tv.on ? "Bonne séance !" : "À vous de choisir"}</span>
+          <div className="tv-status">
+            <strong>{tv.on ? "Allumée" : "Éteinte"}</strong>
+            <span>{tv.on ? "Bonne séance !" : "Un moment de détente"}</span>
           </div>
           <button
             className="mute-button"
@@ -132,29 +132,9 @@ export function Devices({
             )
           }
         />
-        <label className="channel-picker">
-          <span>Choisir ma chaîne</span>
-          <span className="channel-select">
-            <select
-              value={tv.channel}
-              disabled={!tv.on || !available.tv}
-              onChange={(event) => {
-                const channel = Number(event.currentTarget.value);
-                void command(
-                  { type: "tv.channel", channel },
-                  `Vous regardez ${channels[channel]}.`,
-                );
-              }}
-            >
-              {channels.map((channel, index) => (
-                <option key={channel} value={index}>
-                  {channel}
-                </option>
-              ))}
-            </select>
-            <Icon as={ChevronDown} size={24} />
-          </span>
-        </label>
+        <p className="tv-remote-note">
+          Pour les chaînes, utilisez votre télécommande.
+        </p>
         <Stepper
           label="le volume"
           value={

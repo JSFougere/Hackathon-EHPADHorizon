@@ -39,9 +39,7 @@ test("commandes essentielles accessibles sur tablette sans défilement", async (
     const call = page.getByRole("button", { name: /Appeler un soignant/ });
     await expect(call).toBeInViewport({ ratio: 1 });
     for (const box of await page
-      .locator(
-        ".device-grid button, .device-grid select, .services-grid button",
-      )
+      .locator(".device-grid button, .services-grid button")
       .evaluateAll((buttons) =>
         buttons.map((b) => ({
           width: b.getBoundingClientRect().width,
@@ -68,19 +66,15 @@ test("lumière, télévision et limites de température", async ({ page }) => {
   const tv = page
     .locator("article")
     .filter({ has: page.getByRole("heading", { name: "Télévision" }) });
-  const channelPicker = tv.getByRole("combobox", { name: "Choisir ma chaîne" });
-  await expect(channelPicker).toBeDisabled();
+  await expect(tv.getByRole("combobox")).toHaveCount(0);
+  await expect(
+    tv.getByText("Pour les chaînes, utilisez votre télécommande."),
+  ).toBeVisible();
   await tv.getByRole("button", { name: "Allumer", exact: true }).click();
-  await expect(channelPicker).toBeEnabled();
-  await expect(tv.locator(".tv-channel strong")).toHaveText("France 2");
-  await channelPicker.selectOption({ label: "Arte" });
-  await expect(tv.locator(".tv-channel strong")).toHaveText("Arte");
-  await expect(page.getByRole("status")).toHaveText("Vous regardez Arte.");
+  await expect(tv.locator(".tv-status strong")).toHaveText("Allumée");
   await tv.getByRole("button", { name: "Éteindre", exact: true }).click();
-  await expect(channelPicker).toBeDisabled();
+  await expect(tv.locator(".tv-status strong")).toHaveText("Éteinte");
   await tv.getByRole("button", { name: "Allumer", exact: true }).click();
-  await expect(tv.locator(".tv-channel strong")).toHaveText("Arte");
-  await expect(channelPicker).toHaveValue("3");
   await tv.getByRole("button", { name: "Couper le son" }).click();
   await expect(tv.getByText("Muet", { exact: true })).toBeVisible();
   await tv.getByRole("button", { name: "Augmenter le volume" }).click();

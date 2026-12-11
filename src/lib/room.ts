@@ -2,18 +2,10 @@ export const limits = {
   temperature: { min: 18, max: 26 },
   bed: { back: 70, legs: 40 },
 };
-export const channels = [
-  "France 2",
-  "France 3",
-  "France 5",
-  "Arte",
-  "TF1",
-  "M6",
-];
 export type Equipment = "light" | "tv" | "blinds" | "temperature" | "bed";
 export type RoomState = {
   light: { on: boolean; brightness: number };
-  tv: { on: boolean; volume: number; channel: number; muted: boolean };
+  tv: { on: boolean; volume: number; muted: boolean };
   blinds: { position: number; target: number | null };
   temperature: { current: number; target: number };
   bed: { back: number; legs: number };
@@ -25,7 +17,6 @@ export type Command =
   | { type: "light.brightness"; delta: number }
   | { type: "tv.power"; on: boolean }
   | { type: "tv.volume"; delta: number }
-  | { type: "tv.channel"; channel: number }
   | { type: "tv.mute" }
   | { type: "blinds.move"; target: number }
   | { type: "blinds.stop" }
@@ -37,7 +28,7 @@ export type Command =
 
 export const initialRoom: RoomState = {
   light: { on: true, brightness: 60 },
-  tv: { on: false, volume: 30, channel: 0, muted: false },
+  tv: { on: false, volume: 30, muted: false },
   blinds: { position: 65, target: null },
   temperature: { current: 21.5, target: 22 },
   bed: { back: 15, legs: 0 },
@@ -78,14 +69,6 @@ export function validateCommand(command: Command): void {
     case "bed.legs":
       if (!("delta" in command) || !Number.isFinite(command.delta))
         throw new Error("Réglage manquant.");
-      break;
-    case "tv.channel":
-      if (
-        !Number.isInteger(command.channel) ||
-        command.channel < 0 ||
-        command.channel >= channels.length
-      )
-        throw new Error("Chaîne non autorisée.");
       break;
     case "blinds.move":
       if (![0, 100].includes(command.target))
@@ -131,14 +114,6 @@ export function applyCommand(state: RoomState, command: Command): RoomState {
           ...state.tv,
           volume: clamp(state.tv.volume + command.delta, 0, 100),
           muted: false,
-        },
-      };
-    case "tv.channel":
-      return {
-        ...state,
-        tv: {
-          ...state.tv,
-          channel: command.channel,
         },
       };
     case "tv.mute":
