@@ -8,7 +8,8 @@ export default defineConfig({
   use: {
     baseURL: "http://127.0.0.1:3000",
     browserName: "chromium",
-    channel: process.env.CI ? undefined : "msedge",
+    channel:
+      process.env.PLAYWRIGHT_CHANNEL || (process.env.CI ? undefined : "msedge"),
     viewport: { width: 1280, height: 800 },
     trace: "retain-on-failure",
   },
